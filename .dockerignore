@@ -1,0 +1,37 @@
+# Git
+.git
+.github
+.gitignore
+
+# Entwicklungsumgebung
+.vscode
+.idea
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+.venv
+venv
+
+# Konfiguration
+.env
+.env.*
+config/config.csv
+session.key
+*.key
+
+# Datenbanken
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Persistente Daten
+data/
+reports/
+logs/
+
+# Dokumentation
+README.md

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{{ app_name }}</title>
+
+    <link rel="stylesheet"
+          href="/static/style.css">
+</head>
+
+<body>
+
+    <!-- Abschnitt 1 - Kopfzeile -->
+    <header class="header">
+
+        <div class="brand">
+            <h1>{{ app_name }}</h1>
+            <span class="version">
+                v{{ version }}
+            </span>
+        </div>
+
+        <div class="local-status">
+            Local Instance
+        </div>
+
+    </header>
+
+
+    <!-- Abschnitt 2 - Navigation -->
+    <nav class="navigation">
+
+        <a href="/" class="active">
+            Dashboard
+        </a>
+
+        <span class="nav-disabled">
+            Scans
+        </span>
+
+        <span class="nav-disabled">
+            Schwachstellen
+        </span>
+
+        <span class="nav-disabled">
+            Datenbanken
+        </span>
+
+        <span class="nav-disabled">
+            Berichte
+        </span>
+
+        <span class="nav-disabled">
+            Einstellungen
+        </span>
+
+    </nav>
+
+
+    <!-- Abschnitt 3 - Hauptbereich -->
+    <main class="container">
+
+        <h2>Systemübersicht</h2>
+
+        <div class="status-grid">
+
+            <div class="card">
+                <h3>SQLite</h3>
+
+                {% if database_online %}
+                    <span class="status online">
+                        Online
+                    </span>
+                {% else %}
+                    <span class="status offline">
+                        Offline
+                    </span>
+                {% endif %}
+            </div>
+
+
+            <div class="card">
+                <h3>Nmap</h3>
+
+                {% if nmap_available %}
+                    <span class="status online">
+                        Installiert
+                    </span>
+                {% else %}
+                    <span class="status offline">
+                        Nicht verfügbar
+                    </span>
+                {% endif %}
+            </div>
+
+
+            <div class="card">
+                <h3>CVE-Datenbank</h3>
+
+                <span class="status pending">
+                    Ausstehend
+                </span>
+            </div>
+
+
+            <div class="card">
+                <h3>Nuclei</h3>
+
+                <span class="status pending">
+                    Ausstehend
+                </span>
+            </div>
+
+        </div>
+
+
+        <!-- Abschnitt 4 - Scanverwaltung -->
+        <h2>Neuer Security-Scan</h2>
+
+        <div class="card">
+
+            <label for="target">
+                Zieladresse
+            </label>
+
+            <input
+                type="text"
+                id="target"
+                placeholder="IP-Adresse oder Hostname"
+                disabled
+            >
+
+
+            <label for="profile">
+                Scanprofil
+            </label>
+
+            <select id="profile" disabled>
+
+                <option>
+                    Quick Scan
+                </option>
+
+                <option selected>
+                    Full Security Scan
+                </option>
+
+                <option>
+                    Web Security Scan
+                </option>
+
+                <option>
+                    SSL / TLS Scan
+                </option>
+
+            </select>
+
+
+            <div class="scan-options">
+
+                <label>
+                    <input type="checkbox"
+                           checked disabled>
+                    TCP-Portscan
+                </label>
+
+                <label>
+                    <input type="checkbox"
+                           checked disabled>
+                    UDP-Portscan
+                </label>
+
+                <label>
+                    <input type="checkbox"
+                           checked disabled>
+                    Diensterkennung
+                </label>
+
+                <label>
+                    <input type="checkbox"
+                           checked disabled>
+                    CVE-Datenbankabgleich
+                </label>
+
+                <label>
+                    <input type="checkbox"
+                           checked disabled>
+                    Schwachstellenvalidierung
+                </label>
+
+                <label>
+                    <input type="checkbox"
+                           checked disabled>
+                    SSL / TLS Prüfung
+                </label>
+
+            </div>
+
+
+            <button type="button" disabled>
+                Scan starten
+            </button>
+
+            <p class="muted">
+                Scanmodule werden in einer späteren
+                Version aktiviert.
+            </p>
+
+        </div>
+
+
+        <!-- Abschnitt 5 - Schwachstellen -->
+        <h2>Schwachstellenübersicht</h2>
+
+        <div class="status-grid">
+
+            <div class="card severity critical">
+                <h3>Kritisch</h3>
+                <div class="counter">–</div>
+            </div>
+
+            <div class="card severity high">
+                <h3>Hoch</h3>
+                <div class="counter">–</div>
+            </div>
+
+            <div class="card severity medium">
+                <h3>Mittel</h3>
+                <div class="counter">–</div>
+            </div>
+
+            <div class="card severity low">
+                <h3>Niedrig</h3>
+                <div class="counter">–</div>
+            </div>
+
+        </div>
+
+
+        <!-- Abschnitt 6 - Scanverlauf -->
+        <h2>Letzte Scans</h2>
+
+        <div class="card table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Ziel</th>
+                        <th>Profil</th>
+                        <th>Status</th>
+                        <th>Datum</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td colspan="5"
+                            class="empty">
+                            Noch keine Scans vorhanden.
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+
+    <!-- Abschnitt 7 - Fusszeile -->
+    <footer>
+
+        {{ app_name }} v{{ version }}
+
+        <span class="footer-separator">|</span>
+
+        Local Instance
+
+        <span class="footer-separator">|</span>
+
+        No Telemetry
+
+    </footer>
+
+</body>
+
+</html>
