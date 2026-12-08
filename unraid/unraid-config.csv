@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Container version="2">
+
+    <!-- Abschnitt 1 - Containerinformationen -->
+    <Name>External-Security-Scanner</Name>
+    <Repository>ghcr.io/alexshailoh4/external-security-scanner:latest</Repository>
+    <Registry>https://github.com/Alexshailoh4/External-Security-Scanner/pkgs/container/external-security-scanner</Registry>
+    <Network>bridge</Network>
+    <MyIP/>
+    <Shell>bash</Shell>
+    <Privileged>false</Privileged>
+    <Support>https://github.com/Alexshailoh4/External-Security-Scanner/issues</Support>
+    <Project>https://github.com/Alexshailoh4/External-Security-Scanner</Project>
+    <Overview>Self-hosted network security and vulnerability scanner with local vulnerability databases, automated security checks and private scan reports. No telemetry or cloud uploads.</Overview>
+    <Category>Security: Tools:</Category>
+    <WebUI>http://[IP]:[PORT:8087]/</WebUI>
+    <TemplateURL/>
+    <Icon/>
+    <ExtraParams/>
+    <PostArgs/>
+    <CPUset/>
+
+    <!-- Abschnitt 2 - Weboberfläche -->
+    <Config Name="WebUI Port"
+        Target="8087"
+        Default="8087"
+        Mode="tcp"
+        Description="Local WebUI port"
+        Type="Port"
+        Display="always"
+        Required="true"
+        Mask="false">8087</Config>
+
+    <!-- Abschnitt 3 - Persistente Verzeichnisse -->
+    <Config Name="Configuration"
+        Target="/config"
+        Default="/mnt/user/appdata/external-security-scanner/config"
+        Mode="rw"
+        Description="Persistent configuration files"
+        Type="Path"
+        Display="always"
+        Required="true"
+        Mask="false">/mnt/user/appdata/external-security-scanner/config</Config>
+
+    <Config Name="Database"
+        Target="/data"
+        Default="/mnt/user/appdata/external-security-scanner/data"
+        Mode="rw"
+        Description="Local scan and vulnerability databases"
+        Type="Path"
+        Display="always"
+        Required="true"
+        Mask="false">/mnt/user/appdata/external-security-scanner/data</Config>
+
+    <Config Name="Reports"
+        Target="/reports"
+        Default="/mnt/user/appdata/external-security-scanner/reports"
+        Mode="rw"
+        Description="Local security scan reports"
+        Type="Path"
+        Display="always"
+        Required="true"
+        Mask="false">/mnt/user/appdata/external-security-scanner/reports</Config>
+
+    <Config Name="Logs"
+        Target="/logs"
+        Default="/mnt/user/appdata/external-security-scanner/logs"
+        Mode="rw"
+        Description="Application log files"
+        Type="Path"
+        Display="always"
+        Required="true"
+        Mask="false">/mnt/user/appdata/external-security-scanner/logs</Config>
+
+    <!-- Abschnitt 4 - Allgemeine Einstellungen -->
+    <Config Name="Timezone"
+        Target="TZ"
+        Default="Europe/Zurich"
+        Mode=""
+        Description="Container timezone"
+        Type="Variable"
+        Display="always"
+        Required="true"
+        Mask="false">Europe/Zurich</Config>
+
+    <Config Name="Language"
+        Target="LANGUAGE"
+        Default="de"
+        Mode=""
+        Description="Application language"
+        Type="Variable"
+        Display="always"
+        Required="true"
+        Mask="false">de</Config>
+
+    <Config Name="Theme"
+        Target="THEME"
+        Default="dark"
+        Mode=""
+        Description="WebUI theme"
+        Type="Variable"
+        Display="always"
+        Required="true"
+        Mask="false">dark</Config>
+
+    <Config Name="Log Level"
+        Target="LOG_LEVEL"
+        Default="INFO"
+        Mode=""
+        Description="Application logging level"
+        Type="Variable"
+        Display="advanced"
+        Required="true"
+        Mask="false">INFO</Config>
+
+    <!-- Abschnitt 5 - Datenbankaktualisierung -->
+    <Config Name="Automatic Database Updates"
+        Target="AUTO_UPDATE_DATABASE"
+        Default="true"
+        Mode=""
+        Description="Automatically update local vulnerability databases"
+        Type="Variable"
+        Display="always"
+        Required="true"
+        Mask="false">true</Config>
+
+    <Config Name="Database Update Interval"
+        Target="DATABASE_UPDATE_INTERVAL"
+        Default="24h"
+        Mode=""
+        Description="Interval between database updates"
+        Type="Variable"
+        Display="always"
+        Required="true"
+        Mask="false">24h</Config>
+
+    <!-- Abschnitt 6 - Schwachstellendatenbanken -->
+    <Config Name="NVD Database"
+        Target="NVD_ENABLED"
+        Default="true"
+        Mode=""
+        Description="Enable NIST vulnerability database"
+        Type="Variable"
+        Display="always"
+        Required="true"
+        Mask="false">true</Config>
+
+    <Config Name="CVE Database"
+        Target="CVE_ENABLED"
+        Default="true"
+        Mode=""
+        Description="Enable CVE vulnerability records"
+        Type="Variable"
+        Display="always"
+        Required="true"
+        Mask="false">true</Config>
+
+    <Config Name="CISA KEV"
+        Target="CISA_KEV_ENABLED"
+        Default="true"
+        Mode=""
+        Description="Enable known exploited vulnerabilities catalog"
+        Type="Variable"
+        Display="always"
+        Required="true"
+        Mask="false">true</Config>
+
+    <Config Name="EPSS Database"
+        Target="EPSS_ENABLED"
+        Default="true"
+        Mode=""
+        Description="Enable exploit prediction scoring"
+        Type="Variable"
+        Display="always"
+        Required="true"
+        Mask="false">true</Config>
+
+    <Config Name="OSV Database"
+        Target="OSV_ENABLED"
+        Default="true"
+        Mode=""
+        Description="Enable open-source vulnerability database"
+        Type="Variable"
+        Display="always"
+        Required="true"
+        Mask="false">true</Config>
+
+    <Config Name="GitHub Advisory Database"
+        Target="GITHUB_ADVISORY_ENABLED"
+        Default="true"
+        Mode=""
+        Description="Enable GitHub security advisories"
+        Type="Variable"
+        Display="always"
+        Required="true"
+        Mask="false">true</Config>
+
+    <!-- Abschnitt 7 - Scanmodule -->
+    <Config Name="Nmap"
+        Target="NMAP_ENABLED"
+        Default="true"
+        Mode=""
+        Description="Enable network and port scanning"
+        Type="Variable"
+        Display="always"
+        Required="true"
+        Mask="false">true</Config>
+
+    <Config Name="Nuclei"
+        Target="NUCLEI_ENABLED"
+        Default="true"
+        Mode=""
+        Description="Enable vulnerability validation"
+        Type="Variable"
+        Display="always"
+        Required="true"
+        Mask="false">true</Config>
+
+    <Config Name="Nikto"
+        Target="NIKTO_ENABLED"
+        Default="true"
+        Mode=""
+        Description="Enable webserver security checks"
+        Type="Variable"
+        Display="always"
+        Required="true"
+        Mask="false">true</Config>
+
+    <Config Name="TestSSL"
+        Target="TESTSSL_ENABLED"
+        Default="true"
+        Mode=""
+        Description="Enable SSL and TLS security checks"
+        Type="Variable"
+        Display="always"
+        Required="true"
+        Mask="false">true</Config>
+
+    <!-- Abschnitt 8 - Sicherheit und Datenschutz -->
+    <Config Name="Safe Checks Only"
+        Target="SAFE_CHECKS_ONLY"
+        Default="true"
+        Mode=""
+        Description="Restrict scans to non-destructive security checks"
+        Type="Variable"
+        Display="advanced"
+        Required="true"
+        Mask="false">true</Config>
+
+    <Config Name="Target Allowlist"
+        Target="TARGET_ALLOWLIST_ENABLED"
+        Default="true"
+        Mode=""
+        Description="Restrict scans to authorized targets"
+        Type="Variable"
+        Display="advanced"
+        Required="true"
+        Mask="false">true</Config>
+
+    <Config Name="Telemetry"
+        Target="TELEMETRY_ENABLED"
+        Default="false"
+        Mode=""
+        Description="External telemetry"
+        Type="Variable"
+        Display="advanced"
+        Required="true"
+        Mask="false">false</Config>
+
+    <Config Name="Cloud Upload"
+        Target="CLOUD_UPLOAD_ENABLED"
+        Default="false"
+        Mode=""
+        Description="External upload of scan reports"
+        Type="Variable"
+        Display="advanced"
+        Required="true"
+        Mask="false">false</Config>
+
+    <Config Name="External Callbacks"
+        Target="EXTERNAL_CALLBACKS_ENABLED"
+        Default="false"
+        Mode=""
+        Description="External vulnerability verification callbacks"
+        Type="Variable"
+        Display="advanced"
+        Required="true"
+        Mask="false">false</Config>
+
+    <!-- Abschnitt 9 - Scanverwaltung -->
+    <Config Name="Maximum Concurrent Scans"
+        Target="MAX_CONCURRENT_SCANS"
+        Default="1"
+        Mode=""
+        Description="Maximum number of simultaneous scans"
+        Type="Variable"
+        Display="always"
+        Required="true"
+        Mask="false">1</Config>
+
+    <Config Name="Report Retention Days"
+        Target="REPORT_RETENTION_DAYS"
+        Default="0"
+        Mode=""
+        Description="Report retention in days, 0 means unlimited"
+        Type="Variable"
+        Display="always"
+        Required="true"
+        Mask="false">0</Config>
+
+</Container>

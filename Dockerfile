@@ -20,13 +20,19 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Abschnitt 4 - Container-Benutzer
-RUN groupadd --gid 1000 scanner \
+ARG PUID=99
+ARG PGID=100
+
+RUN if ! getent group "${PGID}" >/dev/null; then \
+        groupadd --gid "${PGID}" scanner; \
+    fi \
     && useradd \
-    --uid 1000 \
-    --gid 1000 \
-    --create-home \
-    --shell /usr/sbin/nologin \
-    scanner
+        --uid "${PUID}" \
+        --gid "${PGID}" \
+        --create-home \
+        --shell /usr/sbin/nologin \
+        scanner
+
 
 # Abschnitt 5 - Verzeichnisse
 RUN mkdir -p \
@@ -49,7 +55,7 @@ COPY scripts/ ./scripts/
 
 # Abschnitt 8 - Berechtigungen
 RUN chmod +x ./scripts/startup.sh \
-    && chown -R scanner:scanner \
+    && chown -R scanner:${PGID} \
     /config \
     /data \
     /reports \
@@ -59,6 +65,7 @@ RUN chmod +x ./scripts/startup.sh \
     /data \
     /reports \
     /logs
+
 
 # Abschnitt 9 - Persistenter Speicher
 VOLUME ["/config", "/data", "/reports", "/logs"]
