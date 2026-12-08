@@ -308,4 +308,26 @@
         Required="true"
         Mask="false">0</Config>
 
+    <!-- Abschnitt 10 - WebUI Zugriffsschutz -->
+    <Config Name="CSRF Protection"
+        Target="WEBUI_CSRF_PROTECTION"
+        Default="false"
+        Mode=""
+        Description="Enable CSRF protection"
+        Type="Variable"
+        Display="advanced"
+        Required="false"
+        Mask="false">false</Config>
+
+    <Config Name="DNS Rebinding Protection"
+        Target="WEBUI_DNS_REBINDING_PROTECTION"
+        Default="false"
+        Mode=""
+        Description="Enable DNS rebinding protection"
+        Type="Variable"
+        Display="advanced"
+        Required="false"
+        Mask="false">false</Config>
+
+
 </Container>

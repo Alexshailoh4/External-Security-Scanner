@@ -28,6 +28,39 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Python vorbereiten
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Python-Syntax überprüfen
+      - name: Check Python syntax
+        run: |
+          python -m compileall -f app
+
+      # Node.js vorbereiten
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # JavaScript-Syntax überprüfen
+      - name: Check JavaScript syntax
+        run: |
+          node --check app/static/scanner.js
+
+      # XML-Syntax überprüfen
+      - name: Check Unraid XML
+        run: |
+          python -c "import xml.etree.ElementTree as ET; ET.parse('unraid-settings.xml')"
+
+      # Shell-Syntax überprüfen
+      - name: Check startup script
+        run: |
+          bash -n scripts/startup.sh
+
+
       # Image-Namen kleinschreiben
       - name: Set image name
         id: image

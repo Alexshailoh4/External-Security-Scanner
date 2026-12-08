@@ -170,6 +170,44 @@ def init_database():
             ON scans(target_id)
         """)
 
+        # Abschnitt 5.1 - Datenbankmigration V0.2
+
+        columns = {
+            row["name"]
+            for row in connection.execute(
+                "PRAGMA table_info(scans)"
+            ).fetchall()
+        }
+
+        new_columns = {
+            "scan_uuid": "TEXT",
+            "resolved_address": "TEXT",
+            "error": "TEXT",
+            "phase": "TEXT",
+            "remaining_seconds": "INTEGER",
+            "raw_output": "TEXT",
+        }
+
+        for column, definition in new_columns.items():
+
+            if column not in columns:
+
+                connection.execute(
+                    f"ALTER TABLE scans "
+                    f"ADD COLUMN {column} {definition}"
+                )
+
+                logger.info(
+                    "Database column added: %s",
+                    column
+                )
+
+        connection.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_scans_uuid
+            ON scans(scan_uuid)
+        """)
+
+
     logger.info("Database initialized successfully.")
 
 
@@ -184,3 +222,260 @@ def check_database():
     except sqlite3.Error as error:
         logger.error("Database error: %s", error)
         return False
+
+
+# Abschnitt 7 - Scanauftrag speichern
+
+def create_scan_record(scan: dict) -> int:
+
+    with get_connection() as connection:
+
+        connection.execute("""
+            INSERT INTO targets (
+                name,
+                address
+            )
+            VALUES (?, ?)
+            ON CONFLICT(address) DO NOTHING
+        """, (
+            scan["target"],
+            scan["target"],
+        ))
+
+        target = connection.execute("""
+            SELECT id
+            FROM targets
+            WHERE address = ?
+        """, (
+            scan["target"],
+        )).fetchone()
+
+        cursor = connection.execute("""
+            INSERT INTO scans (
+                target_id,
+                scan_uuid,
+                resolved_address,
+                profile,
+                status,
+                progress,
+                created_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        """, (
+            target["id"],
+            scan["id"],
+            scan["address"],
+            scan["profile"],
+            scan["status"],
+            scan["progress"],
+            scan["created_at"],
+        ))
+
+        return cursor.lastrowid
+
+
+# Abschnitt 8 - Scanstatus aktualisieren
+
+def update_scan_record(scan: dict):
+
+    with get_connection() as connection:
+
+        connection.execute("""
+            UPDATE scans
+            SET
+                status = ?,
+                progress = ?,
+                phase = ?,
+                remaining_seconds = ?,
+                started_at = ?,
+                finished_at = ?,
+                error = ?
+            WHERE scan_uuid = ?
+        """, (
+            scan["status"],
+            scan["progress"],
+            scan.get("phase"),
+            scan.get("remaining_seconds"),
+            scan.get("started_at"),
+            scan.get("finished_at"),
+            scan.get("error"),
+            scan["id"],
+        ))
+
+
+# Abschnitt 9 - Scanergebnisse speichern
+
+def save_scan_results(
+    scan_uuid: str,
+    services: list[dict],
+    raw_output: str | None = None
+):
+
+    with get_connection() as connection:
+
+        scan = connection.execute("""
+            SELECT id
+            FROM scans
+            WHERE scan_uuid = ?
+        """, (
+            scan_uuid,
+        )).fetchone()
+
+        if scan is None:
+            raise ValueError(
+                "Scan record not found."
+            )
+
+        scan_id = scan["id"]
+
+        existing = connection.execute("""
+            SELECT 1
+            FROM services
+            WHERE scan_id = ?
+            LIMIT 1
+        """, (
+            scan_id,
+        )).fetchone()
+
+        if existing is not None:
+
+            logger.warning(
+                "Scan results already exist: %s",
+                scan_uuid
+            )
+
+            return
+
+        connection.executemany("""
+            INSERT INTO services (
+                scan_id,
+                port,
+                protocol,
+                state,
+                service_name,
+                product,
+                version,
+                cpe
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """, [
+            (
+                scan_id,
+                service["port"],
+                service["protocol"],
+                service["state"],
+                service.get("service_name"),
+                service.get("product"),
+                service.get("version"),
+                service.get("cpe"),
+            )
+            for service in services
+        ])
+
+        connection.execute("""
+            UPDATE scans
+            SET raw_output = ?
+            WHERE id = ?
+        """, (
+            raw_output,
+            scan_id,
+        ))
+
+        logger.info(
+            "Scan results saved: %s (%s services)",
+            scan_uuid,
+            len(services)
+        )
+
+
+# Abschnitt 10 - Unterbrochene Scans behandeln
+
+def recover_interrupted_scans() -> int:
+
+    with get_connection() as connection:
+
+        cursor = connection.execute("""
+            UPDATE scans
+            SET
+                status = 'interrupted',
+                phase = NULL,
+                remaining_seconds = NULL,
+                finished_at = CURRENT_TIMESTAMP,
+                error = 'Scan durch Container-Neustart unterbrochen.'
+            WHERE status IN (
+                'pending',
+                'queued',
+                'running'
+            )
+        """)
+
+        recovered = cursor.rowcount
+
+        if recovered:
+
+            logger.warning(
+                "Interrupted scans recovered: %s",
+                recovered
+            )
+
+        return recovered
+
+
+# Abschnitt 11 - Gespeicherte Scans laden
+
+def load_scan_records() -> list[dict]:
+
+    with get_connection() as connection:
+
+        rows = connection.execute("""
+            SELECT
+                scans.*,
+                targets.address AS target
+            FROM scans
+            INNER JOIN targets
+                ON targets.id = scans.target_id
+            WHERE scans.scan_uuid IS NOT NULL
+            ORDER BY scans.id ASC
+        """).fetchall()
+
+        records = []
+
+        for row in rows:
+
+            services = connection.execute("""
+                SELECT
+                    port,
+                    protocol,
+                    state,
+                    service_name,
+                    product,
+                    version,
+                    cpe
+                FROM services
+                WHERE scan_id = ?
+                ORDER BY port ASC
+            """, (
+                row["id"],
+            )).fetchall()
+
+            records.append({
+                "id": row["scan_uuid"],
+                "database_id": row["id"],
+                "target": row["target"],
+                "address": row["resolved_address"],
+                "profile": row["profile"],
+                "status": row["status"],
+                "progress": row["progress"],
+                "phase": row["phase"],
+                "remaining_seconds": row["remaining_seconds"],
+                "created_at": row["created_at"],
+                "started_at": row["started_at"],
+                "finished_at": row["finished_at"],
+                "error": row["error"],
+                "results": [
+                    dict(service)
+                    for service in services
+                ],
+            })
+
+        return records

@@ -119,99 +119,153 @@
         </div>
 
 
-        <!-- Abschnitt 4 - Scanverwaltung -->
-        <h2>Neuer Security-Scan</h2>
 
-        <div class="card">
+<!-- Abschnitt 4 - Scanverwaltung -->
+<h2>Neuer Security-Scan</h2>
 
-            <label for="target">
-                Zieladresse
-            </label>
+<div class="card">
 
-            <input
-                type="text"
-                id="target"
-                placeholder="IP-Adresse oder Hostname"
-                disabled
-            >
+    <label for="target">
+        Zieladresse
+    </label>
+
+    <input
+        type="text"
+        id="target"
+        placeholder="IP-Adresse oder Hostname"
+        maxlength="253"
+        autocomplete="off"
+    >
+
+    <label for="profile">
+        Scanprofil
+    </label>
+
+    <select id="profile">
+
+        <option value="quick">
+            Quick Scan
+        </option>
+
+        <option value="standard" selected>
+            Standard Scan
+        </option>
+
+        <option value="full">
+            Full Port Scan
+        </option>
+
+    </select>
+
+    <p id="profile-description" class="muted">
+        1000 TCP-Ports mit Diensterkennung
+    </p>
+
+    <div class="scan-options">
+
+        <label>
+            <input type="checkbox"
+                   checked disabled>
+            TCP-Portscan
+        </label>
+
+        <label>
+            <input type="checkbox"
+                   disabled>
+            UDP-Portscan
+        </label>
+
+        <label>
+            <input type="checkbox"
+                   checked disabled>
+            Diensterkennung
+        </label>
+
+        <label>
+            <input type="checkbox"
+                   disabled>
+            CVE-Datenbankabgleich
+        </label>
+
+        <label>
+            <input type="checkbox"
+                   disabled>
+            Schwachstellenvalidierung
+        </label>
+
+        <label>
+            <input type="checkbox"
+                   disabled>
+            SSL / TLS Prüfung
+        </label>
+
+    </div>
+
+    <div class="scan-actions">
+
+        <button type="button" id="start-scan">
+            Scan starten
+        </button>
+
+        <button type="button" id="cancel-scan" disabled>
+            Scan abbrechen
+        </button>
+
+    </div>
+
+    <p id="scan-message" class="muted">
+        Bereit für einen neuen Scan.
+    </p>
+
+</div>
 
 
-            <label for="profile">
-                Scanprofil
-            </label>
+<!-- Abschnitt 4.1 - Scanfortschritt -->
+<h2>Aktueller Scan</h2>
 
-            <select id="profile" disabled>
+<div class="card">
 
-                <option>
-                    Quick Scan
-                </option>
+    <div class="scan-information">
 
-                <option selected>
-                    Full Security Scan
-                </option>
-
-                <option>
-                    Web Security Scan
-                </option>
-
-                <option>
-                    SSL / TLS Scan
-                </option>
-
-            </select>
-
-
-            <div class="scan-options">
-
-                <label>
-                    <input type="checkbox"
-                           checked disabled>
-                    TCP-Portscan
-                </label>
-
-                <label>
-                    <input type="checkbox"
-                           checked disabled>
-                    UDP-Portscan
-                </label>
-
-                <label>
-                    <input type="checkbox"
-                           checked disabled>
-                    Diensterkennung
-                </label>
-
-                <label>
-                    <input type="checkbox"
-                           checked disabled>
-                    CVE-Datenbankabgleich
-                </label>
-
-                <label>
-                    <input type="checkbox"
-                           checked disabled>
-                    Schwachstellenvalidierung
-                </label>
-
-                <label>
-                    <input type="checkbox"
-                           checked disabled>
-                    SSL / TLS Prüfung
-                </label>
-
-            </div>
-
-
-            <button type="button" disabled>
-                Scan starten
-            </button>
-
-            <p class="muted">
-                Scanmodule werden in einer späteren
-                Version aktiviert.
-            </p>
-
+        <div>
+            <span class="muted">Ziel:</span>
+            <span id="active-target">–</span>
         </div>
+
+        <div>
+            <span class="muted">Status:</span>
+            <span id="active-status">Bereit</span>
+        </div>
+
+        <div>
+            <span class="muted">Scanphase:</span>
+            <span id="active-phase">–</span>
+        </div>
+
+        <div>
+            <span class="muted">Verbleibende Zeit:</span>
+            <span id="active-remaining">–</span>
+        </div>
+
+    </div>
+
+    <div class="scan-progress">
+
+        <progress
+            id="scan-progress"
+            value="0"
+            max="100">
+        </progress>
+
+        <span id="scan-percentage">
+            0 %
+        </span>
+
+    </div>
+
+</div>
+
+        
 
 
         <!-- Abschnitt 5 - Schwachstellen -->
@@ -242,38 +296,77 @@
         </div>
 
 
-        <!-- Abschnitt 6 - Scanverlauf -->
-        <h2>Letzte Scans</h2>
+<!-- Abschnitt 6 - Scanverlauf -->
+<h2>Letzte Scans</h2>
 
-        <div class="card table-container">
+<div class="card table-container">
 
-            <table>
+    <table>
 
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Ziel</th>
-                        <th>Profil</th>
-                        <th>Status</th>
-                        <th>Datum</th>
-                    </tr>
-                </thead>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Ziel</th>
+                <th>Profil</th>
+                <th>Status</th>
+                <th>Datum</th>
+                <th>Aktion</th>
+            </tr>
+        </thead>
 
-                <tbody>
-                    <tr>
-                        <td colspan="5"
-                            class="empty">
-                            Noch keine Scans vorhanden.
-                        </td>
-                    </tr>
-                </tbody>
+        <tbody id="scan-history">
 
-            </table>
+            <tr>
+                <td colspan="6" class="empty">
+                    Noch keine Scans vorhanden.
+                </td>
+            </tr>
 
-        </div>
+        </tbody>
 
-    </main>
+    </table>
 
+</div>
+
+
+<!-- Abschnitt 6.1 - Scanergebnisse -->
+<h2>Scanergebnisse</h2>
+
+<div class="card table-container">
+
+    <p id="result-information" class="muted">
+        Noch kein Scan ausgewählt.
+    </p>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Port</th>
+                <th>Protokoll</th>
+                <th>Status</th>
+                <th>Dienst</th>
+                <th>Produkt</th>
+                <th>Version</th>
+                <th>CPE</th>
+            </tr>
+        </thead>
+
+        <tbody id="scan-results">
+
+            <tr>
+                <td colspan="7" class="empty">
+                    Keine Ergebnisse vorhanden.
+                </td>
+            </tr>
+
+        </tbody>
+
+    </table>
+
+</div>
+
+</main>
 
     <!-- Abschnitt 7 - Fusszeile -->
     <footer>
@@ -289,6 +382,9 @@
         No Telemetry
 
     </footer>
+
+    <!-- Abschnitt 8 - JavaScript -->
+    <script src="/static/scanner.js" defer></script>
 
 </body>
 

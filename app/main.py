@@ -1,6 +1,14 @@
 # Abschnitt 1 - Bibliotheken
 import logging
 import shutil
+import asyncio
+
+from fastapi import Depends, HTTPException
+from pydantic import BaseModel, Field
+
+from app.scan_manager import scan_manager
+from app.scanners.scan_profiles import get_scan_profiles
+from app.security import validate_api_request
 
 from pathlib import Path
 from contextlib import asynccontextmanager
@@ -36,9 +44,13 @@ async def lifespan(app: FastAPI):
 
     logger.info("Starting Security-Scanner...")
 
-    init_database()
+    await asyncio.to_thread(init_database)
 
     logger.info("SQLite online.")
+
+    await scan_manager.restore_scans()
+
+    logger.info("Scan history restored.")
 
     if shutil.which("nmap"):
         logger.info("Nmap available.")
@@ -47,9 +59,18 @@ async def lifespan(app: FastAPI):
 
     logger.info("Security-Scanner ready.")
 
-    yield
+    try:
 
-    logger.info("Stopping Security-Scanner...")
+        yield
+
+    finally:
+
+        logger.info("Stopping Security-Scanner...")
+
+        await scan_manager.shutdown()
+
+        logger.info("Security-Scanner stopped.")
+
 
 
 # Abschnitt 4 - FastAPI initialisieren
@@ -123,3 +144,128 @@ async def system_status():
             "testssl": bool(shutil.which("testssl.sh"))
         }
     }
+
+
+# Abschnitt 9 - API-Datenmodelle
+
+class ScanRequest(BaseModel):
+
+    target: str = Field(
+        min_length=1,
+        max_length=253
+    )
+
+    profile: str = Field(
+        default="standard",
+        max_length=32
+    )
+
+
+# Abschnitt 10 - Scanprofile abrufen
+
+@app.get(
+    "/api/scan/profiles",
+    dependencies=[Depends(validate_api_request)]
+)
+async def scan_profiles():
+
+    return {
+        "profiles": get_scan_profiles()
+    }
+
+
+# Abschnitt 11 - Scanverlauf abrufen
+
+@app.get(
+    "/api/scans",
+    dependencies=[Depends(validate_api_request)]
+)
+async def scan_history():
+
+    return {
+        "scans": scan_manager.get_scans()
+    }
+
+
+# Abschnitt 12 - Einzelnen Scan abrufen
+
+@app.get(
+    "/api/scans/{scan_id}",
+    dependencies=[Depends(validate_api_request)]
+)
+async def scan_status(scan_id: str):
+
+    try:
+
+        return scan_manager.get_scan(scan_id)
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=404,
+            detail=str(error)
+        ) from error
+
+
+# Abschnitt 13 - Scan starten
+
+@app.post(
+    "/api/scans",
+    status_code=202,
+    dependencies=[Depends(validate_api_request)]
+)
+async def start_scan(scan_request: ScanRequest):
+
+    try:
+
+        scan = await scan_manager.start_scan(
+            target=scan_request.target,
+            profile=scan_request.profile
+        )
+
+        return scan
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        ) from error
+
+    except RuntimeError as error:
+
+        raise HTTPException(
+            status_code=409,
+            detail=str(error)
+        ) from error
+
+
+# Abschnitt 14 - Scan abbrechen
+
+@app.post(
+    "/api/scans/{scan_id}/cancel",
+    dependencies=[Depends(validate_api_request)]
+)
+async def cancel_scan(scan_id: str):
+
+    try:
+
+        scan = await scan_manager.cancel_scan(
+            scan_id
+        )
+
+        return scan
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=404,
+            detail=str(error)
+        ) from error
+
+    except RuntimeError as error:
+
+        raise HTTPException(
+            status_code=409,
+            detail=str(error)
+        ) from error
