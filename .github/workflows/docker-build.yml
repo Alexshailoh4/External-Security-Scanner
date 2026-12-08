@@ -50,10 +50,10 @@ jobs:
         run: |
           node --check app/static/scanner.js
 
-      # XML-Syntax überprüfen
-      - name: Check Unraid XML
+      # Unraid-Konfiguration überprüfen
+      - name: Check Unraid CSV
         run: |
-          python -c "import xml.etree.ElementTree as ET; ET.parse('unraid-settings.xml')"
+          python -c "import csv; from pathlib import Path; rows = list(csv.reader(Path('unraid/unraid-config.csv').open(encoding='utf-8-sig'), strict=True)); assert rows, 'CSV is empty'"
 
       # Shell-Syntax überprüfen
       - name: Check startup script
